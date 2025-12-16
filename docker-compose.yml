@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  server:
+    build: ./server
+    container_name: homeflix-server
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./server/.env
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+      - ./media:/app/media
+    networks:
+      - app-network
+
+  client:
+    build: ./client
+    container_name: homeflix-client
+    ports:
+      - "80:80"
+    volumes:
+      - ./client/src:/app/src
+    depends_on:
+      - server
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
