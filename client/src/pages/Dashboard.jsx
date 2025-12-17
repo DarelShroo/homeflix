@@ -237,6 +237,34 @@ export default function Dashboard({ token, logout }) {
         }
     };
 
+    const handleConvert = async (item, e) => {
+        e.stopPropagation();
+        if (!confirm(`Convert ${item.name} to MP4? This may take a while.`)) return;
+
+        try {
+            const res = await fetch('/api/files/convert', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    path: currentPath,
+                    name: item.name
+                })
+            });
+
+            if (res.ok) {
+                alert("Conversion started in background.");
+            } else {
+                alert("Failed to start conversion.");
+            }
+        } catch (err) {
+            console.error("Conversion request failed", err);
+            alert("Error requesting conversion.");
+        }
+    };
+
     const promptCreateFolder = () => {
         const name = prompt("Folder name:");
         if (name) {
@@ -293,9 +321,22 @@ export default function Dashboard({ token, logout }) {
 
                 <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                     {selectedItems.size > 0 && (
-                        <button className="btn" style={{ background: '#ff4d4d' }} onClick={() => setShowDeleteModal(true)}>
-                            Delete ({selectedItems.size})
-                        </button>
+                        <>
+                            <button className="btn" style={{ background: '#ff4d4d' }} onClick={() => setShowDeleteModal(true)}>
+                                Delete ({selectedItems.size})
+                            </button>
+                            {items.some(i => selectedItems.has(i.name) && !i.isDirectory && i.name.toLowerCase().endsWith('.mkv')) && (
+                                <button className="btn" style={{ background: '#00d4ff', color: 'black' }} onClick={() => {
+                                    const mkvs = items.filter(i => selectedItems.has(i.name) && !i.isDirectory && i.name.toLowerCase().endsWith('.mkv'));
+                                    if (confirm(`Convert ${mkvs.length} videos to MP4?`)) {
+                                        mkvs.forEach(item => handleConvert(item, { stopPropagation: () => { } }));
+                                        setSelectedItems(new Set()); // Clear selection
+                                    }
+                                }}>
+                                    Convert Selected
+                                </button>
+                            )}
+                        </>
                     )}
                     <button className="btn" onClick={() => setShowUpload(true)}>Upload</button>
                     <button className="btn" onClick={promptCreateFolder}>New Folder</button>
@@ -359,6 +400,27 @@ export default function Dashboard({ token, logout }) {
                                 {item.isDirectory ? '📁' : '🎬'}
                             </div>
                             <div style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.name}</div>
+                            {!item.isDirectory && item.name.toLowerCase().endsWith('.mkv') && (
+                                <button
+                                    onClick={(e) => handleConvert(item, e)}
+                                    className="btn"
+                                    style={{
+                                        position: 'absolute',
+                                        top: '10px',
+                                        right: '10px',
+                                        padding: '4px 8px',
+                                        fontSize: '0.75rem',
+                                        background: 'rgba(0, 212, 255, 0.2)',
+                                        border: '1px solid #00d4ff',
+                                        color: '#00d4ff',
+                                        borderRadius: '4px',
+                                        zIndex: 10,
+                                        backdropFilter: 'blur(4px)'
+                                    }}
+                                >
+                                    Convert
+                                </button>
+                            )}
                         </div>
                     ))}
                     {!isSearching && items.length === 0 && (

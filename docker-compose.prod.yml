@@ -25,6 +25,18 @@ services:
     networks:
       - app-network
 
+  noip:
+    image: coppit/no-ip
+    container_name: homeflix-noip
+    restart: unless-stopped
+    environment:
+      - USERNAME=your_noip_username
+      - PASSWORD=your_noip_password
+      - DOMAIN=your_hostname.ddns.net
+      - INTERVAL=5m
+    networks:
+      - app-network
+
   server:
     build: ./server
     container_name: homeflix-server-prod

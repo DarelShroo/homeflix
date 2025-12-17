@@ -101,19 +101,25 @@ router.post('/folder', (req, res) => {
     }
 });
 
+// Import converter
+const { convertToMp4 } = require('../utils/videoConverter');
+
+
+
 // Upload File
 router.post('/upload', upload.single('file'), async (req, res) => {
     if (!req.file) return res.status(400).json({ message: 'No file uploaded' });
 
-    // If it's a video, maybe add to DB?
-    // For now, we rely on the implementation where listing just reads FS or syncs.
-    // If we want instant sync:
     const ext = path.extname(req.file.filename).toLowerCase();
+
+    // Handle MKV Conversion - REMOVED AUTO CONVERT
+    // if (ext === '.mkv') { ... }
+
     if (['.mp4', '.mkv', '.avi', '.mov', '.webm'].includes(ext)) {
         try {
             // Basic DB Sync entry
             await Video.findOrCreate({
-                where: { name: req.file.filename }, // Note: unique constraint might fail if diff folder same name. Model needs update if we support folders fully in DB.
+                where: { name: req.file.filename },
                 defaults: {
                     path: req.file.path,
                     size: req.file.size
@@ -124,7 +130,40 @@ router.post('/upload', upload.single('file'), async (req, res) => {
         }
     }
 
-    res.json({ message: 'File uploaded successfully' });
+    res.json({ message: 'File uploaded successfully.' });
+});
+
+// Manual Convert Endpoint
+router.post('/convert', async (req, res) => {
+    const { path: relativePath, name } = req.body;
+    if (!name) return res.status(400).json({ message: 'Filename required' });
+
+    // Security check
+    if (name.includes('..') || (relativePath && relativePath.includes('..'))) {
+        return res.status(400).json({ message: 'Invalid path' });
+    }
+
+    const inputPath = path.join(MEDIA_DIR, relativePath || '', name);
+
+    if (!fs.existsSync(inputPath)) {
+        return res.status(404).json({ message: 'File not found' });
+    }
+
+    // Run conversion in background
+    convertToMp4(inputPath)
+        .then(async (outputPath) => {
+            console.log(`Manual conversion complete: ${name} -> ${path.basename(outputPath)}`);
+            try {
+                await Video.create({
+                    name: path.basename(outputPath),
+                    path: outputPath,
+                    size: fs.statSync(outputPath).size
+                });
+            } catch (e) { console.error('DB Sync error (converted):', e); }
+        })
+        .catch(err => console.error('Background conversion failed:', err));
+
+    res.json({ message: 'Conversion started in background' });
 });
 
 // Bulk Delete
