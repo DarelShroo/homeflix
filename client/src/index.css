@@ -1,21 +1,25 @@
-:root {
-  --bg-color: #050505;
-  --surface-color: #121212;
-  --surface-hover: #1e1e1e;
-  --accent-color: #00d4ff;
-  --accent-glow: rgba(0, 212, 255, 0.4);
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --linear-gradient: linear-gradient(135deg, #1f1c2c, #928dab);
-  --glass-bg: rgba(20, 20, 20, 0.6);
-  --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* TV-Specific Focus Styles */
+@layer utilities {
+  .tv-focus {
+    outline: none;
+    ring-width: 4px;
+    ring-color: rgba(0, 212, 255, 0.4);
+    transform: scale(1.05);
+    transition-property: all;
+    transition-duration: 200ms;
+  }
 }
 
+/* Global Base Styles */
 body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: var(--bg-color);
-  color: var(--text-primary);
+  background-color: transparent;
+  color: #ffffff;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -24,63 +28,209 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: #050505;
 }
 
-/* Utilities */
-.glass-panel {
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: var(--glass-border);
-  border-radius: 16px;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+/* Custom Component Styles */
+@layer components {
+
+  /* Glass Panel Effect */
+  .glass-panel {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  }
+
+  /* Buttons */
+  .btn {
+    background: #121212;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-weight: 500;
+    outline: none;
+  }
+
+  .btn:hover {
+    background: #1e1e1e;
+    border-color: #00d4ff;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+  }
+
+  .btn-primary {
+    background: #00d4ff;
+    color: #000;
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background: #00b8e6;
+    box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+  }
+
+  /* Input Fields */
+  .input-field {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    color: white;
+    width: 100%;
+    font-size: 1rem;
+    transition: all 0.3s;
+  }
+
+  .input-field:focus {
+    border-color: #00d4ff;
+    background: rgba(255, 255, 255, 0.08);
+    outline: none;
+  }
+
+  /* Text Gradient */
+  .text-gradient {
+    background: linear-gradient(90deg, #fff, #aaa);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Hide Cursor */
+  .hide-cursor {
+    cursor: none;
+  }
 }
 
-.btn {
-  background: var(--surface-color);
-  color: var(--text-primary);
-  border: var(--glass-border);
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-weight: 500;
-  outline: none;
+/* Video Player Specific Styles */
+.video-overlay {
+  position: fixed;
+  inset: 0;
+  background: transparent;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  /* Let clicks pass through to video unless on children */
 }
 
-.btn:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent-color);
-  box-shadow: 0 0 10px var(--accent-glow);
+/* Re-enable pointer events for interactive children */
+.video-overlay>* {
+  pointer-events: auto;
 }
 
-.btn-primary {
-  background: var(--accent-color);
-  color: #000;
-  border: none;
+/* Legacy video-close-btn removed */
+
+/* Legacy video container and fullscreen styles removed */
+
+/* Tizen Video Mode - Hardware Plane Transparency */
+html.video-mode,
+body.video-mode {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
-.btn-primary:hover {
-  background: #00b8e6;
-  box-shadow: 0 0 20px var(--accent-glow);
+body.video-mode #root {
+  opacity: 0 !important;
+  /* Hide standard app UI completely to reveal video */
+  pointer-events: none !important;
 }
 
-.input-field {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 12px 16px;
-  border-radius: 8px;
+/* Aggressively clear any other potential backgrounds in video mode */
+body.video-mode * {
+  /* Be careful not to hide controls, so we only target the root containers if needed */
+}
+
+/* Ensure Portal Overlay is clear ONLY if transparent class is applied, do not force it globally */
+/* .video-overlay { background: transparent !important; } REMOVED */
+
+/* Ensure Portal Video Overlay is visible */
+body.video-mode .video-overlay {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  /* Re-enable pointer events for controls */
+}
+
+/* Remove old selector that tried to pick apart dashboard children */
+/* body.video-mode .dashboard-container>*:not(.video-overlay) { ... } REMOVED */
+
+body.video-mode .video-overlay {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Mobile Responsive - Video Player */
+/* Mobile Media Query for Video Removed (handled by Tailwind) */
+
+/* Pending Uploads Panel */
+.pending-uploads-panel {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 15, 0.98);
+  backdrop-filter: blur(20px);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+  box-shadow: -5px 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.pending-uploads-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.pending-uploads-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 768px) {
+  .pending-uploads-panel {
+    left: auto;
+    width: 400px;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(135deg, rgba(20, 20, 25, 0.95), rgba(30, 30, 40, 0.95));
+  }
+}
+
+/* Quality Selector */
+.video-quality-container select {
+  background: rgba(0, 0, 0, 0.6);
   color: white;
-  width: 100%;
-  box-sizing: border-box;
-  font-size: 1rem;
-  transition: 0.3s;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s;
 }
 
-.input-field:focus {
-  border-color: var(--accent-color);
-  outline: none;
-  background: rgba(255, 255, 255, 0.08);
+.video-quality-container select:hover {
+  border-color: #00d4ff;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.video-quality-container select option {
+  background-color: #000;
+  color: white;
 }
 
 /* Animations */
@@ -100,244 +250,12 @@ body {
   animation: fadeIn 0.6s ease-out forwards;
 }
 
-h1,
-h2,
-h3 {
-  font-weight: 700;
-  margin-top: 0;
-}
-
-.text-gradient {
-  background: linear-gradient(90deg, #fff, #aaa);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Video Player Styles */
-.video-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.95);
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.video-close-btn {
-  position: absolute;
-  top: 2rem;
-  right: 2rem;
-  z-index: 1001;
-}
-
-.video-container {
-  width: 90%;
-  max-width: 1200px;
-  position: relative;
-  background: black;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.video-element {
-  width: 100%;
-  max-height: 80vh;
-  display: block;
-  object-fit: contain;
-}
-
-.video-controls {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  right: 20px;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(10px);
-  padding: 1rem;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  opacity: 0;
-  transition: opacity 0.3s;
-  z-index: 2;
-  flex-wrap: nowrap;
-}
-
-
-
-.video-controls.visible {
-  opacity: 1;
-}
-
-.video-time {
-  color: white;
-  font-family: monospace;
-  min-width: 100px;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.video-progress-container {
-  flex: 1;
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 200px;
-  /* Force wrap on very small screens if needed */
-}
-
-.video-slider {
-  flex: 1;
-  cursor: pointer;
-  height: 5px;
-  accent-color: var(--accent-color);
-  width: 100%;
-}
-
-.video-volume-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: 100px;
-}
-
-.video-speed-container {
-  display: flex;
-  gap: 5px;
-}
-
-.video-btn-icon {
-  background: none;
-  border: none;
-  color: white;
-  cursor: pointer;
-  font-size: 1.5rem;
-  padding: 0 5px;
-}
-
-/* Mobile Responsive */
-@media (max-width: 768px) {
-  .video-container {
-    width: 100%;
-    border-radius: 0;
-    height: 100vh;
-    /* Full height on mobile */
-    max-height: none;
-  }
-
-  .video-element {
-    max-height: 100vh;
-    border-radius: 0;
-  }
-
-  .video-close-btn {
-    top: 1rem;
-    right: 1rem;
-    padding: 8px 12px;
-    background: rgba(0, 0, 0, 0.5);
-    /* Make sure it's visible over video */
-  }
-
-  .video-controls {
-    bottom: 0;
-    left: 0;
-    right: 0;
-    border-radius: 0;
-    padding: 1rem;
-    padding-bottom: 3rem;
-    /* More space for touch */
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    /* Allow wrapping so progress bar can take full width row */
-  }
-
-  /* Reorder for mobile: Top row (Progress), Bottom row (Controls) */
-  .video-progress-container {
-    order: -1;
-    width: 100%;
-    margin-bottom: 10px;
-    min-width: 100%;
-    flex-basis: 100%;
-    /* Force full width */
-  }
-
-  .video-time {
-    font-size: 0.8rem;
-    min-width: auto;
-  }
-
-  .video-volume-container,
-  .video-speed-container {
-    display: none;
-    /* Hide volume and speed on mobile to save space */
-  }
-
-  /* Quality Selector should be visible */
-  .video-quality-container {
-    display: block;
-    margin-left: auto;
-    /* Push to right if space permits, or just standard flow */
-  }
-}
-
-/* Quality Selector Styles */
-.video-quality-container select {
-  background: rgba(0, 0, 0, 0.6);
-  color: white;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-  padding: 4px 8px;
-  font-size: 0.8rem;
-  cursor: pointer;
-  outline: none;
-  transition: all 0.2s;
-}
-
-.video-quality-container select:hover {
-  border-color: var(--accent-color);
-  background: rgba(0, 0, 0, 0.8);
-}
-
-.video-quality-container select option {
-  background-color: #000;
-  color: white;
-}
-
-/* Hide cursor when user is inactive */
-.hide-cursor {
-  cursor: none;
-}
-
-/* Enhanced Fullscreen for TVs */
-.video-container:fullscreen,
-.video-container:-webkit-full-screen,
-.video-container:-moz-full-screen {
-  width: 100vw;
-  height: 100vh;
-  max-width: none;
-  max-height: none;
-  border-radius: 0;
-  background: black;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.video-container:fullscreen .video-element,
-.video-container:-webkit-full-screen .video-element,
-.video-container:-moz-full-screen .video-element {
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  object-fit: contain;
+/* TV Focus Styles */
+*:focus,
+.focus-visible {
+  outline: 3px solid #00d4ff !important;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.4) !important;
+  z-index: 100;
+  transform: scale(1.05);
+  transition: transform 0.2s;
 }

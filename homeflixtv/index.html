@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Homeflix TV</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000000;
+            color: #ffffff;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #webview-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: #071024; /* diagnostic background */
+        }
+
+        #loading-message {
+            z-index: 300;
+            font-size: 40px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            animation: pulse 2s infinite;
+        }
+
+        #debug-log {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-height: 30%;
+            background: rgba(0,0,0,0.75);
+            color: #0f0;
+            font-family: monospace;
+            font-size: 14px;
+            overflow-y: auto;
+            padding: 10px;
+            box-sizing: border-box;
+            z-index: 400;
+            display: none;
+            white-space: pre-wrap;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loading-message">HOMEFLIX...</div>
+    <div id="webview-container" aria-hidden="true"></div>
+    <div id="debug-log" aria-live="polite" role="status"></div>
+    <script src="main.js"></script>
+</body>
+
+</html>

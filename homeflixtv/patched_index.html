@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/homeflix/homeflix_icon.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Homeflix</title>
+  <!-- Google Cast enabled -->
+  <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+  <script>
+    if (navigator.userAgent.includes('Tizen') || navigator.userAgent.includes('SmartTV')) {
+      var script = document.createElement('script');
+      script.src = '$WEBAPIS/webapis/webapis.js';
+      document.head.appendChild(script);
+    }
+  </script>
+  <link rel="stylesheet" crossorigin href="/homeflix/assets/index-BMy57sTS.css">
+</head>
+
+<body>
+  <div id="root"></div>
+  <script  crossorigin id="vite-legacy-polyfill" src="/homeflix/assets/polyfills-legacy-DFQ7gF5y.js" onerror="(function(){console.warn('Legacy polyfills failed to load — trying fallbacks');var fallbacks=['/homeflix/assets/polyfills-legacy.js','/homeflix/polyfills-legacy.js','https://polyfill.io/v3/polyfill.min.js?features=es6,es2015'];(function next(){if(!fallbacks.length) return; var s=document.createElement('script'); s.nomodule=true; s.crossOrigin=''; s.src=fallbacks.shift() + '?t=' + Date.now(); s.onerror = next; document.body.appendChild(s); })();})();"></script>
+  <script  crossorigin id="vite-legacy-entry" data-src="/homeflix/assets/index-legacy-CCKCpX8H.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+</body>
+
+</html>

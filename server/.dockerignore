@@ -1,0 +1,12 @@
+node_modules
+media
+uploads
+dist
+coverage
+.git
+.env
+.DS_Store
+*.log
+tmp
+temp_uploads
+junit.xml

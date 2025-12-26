@@ -70,3 +70,33 @@ media/
 uploads/
 assets/audio/
 assets/video/
+/.metadata/
+
+# =====================
+# Security & Secrets
+# =====================
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.csr
+
+# =====================
+# Databases & Data
+# =====================
+*.sqlite
+*.sqlite3
+*.db
+data/server/
+data/certbot/
+# Keep data/nginx for config, but ignore others in data if needed?
+# For now, explicit ignores are safer than ignoring 'data/'
+
+# =====================
+# Tizen / IDE Build Artifacts
+# =====================
+homeflixtv/Debug/
+homeflixtv/.buildResult/
+.tproject
+.project

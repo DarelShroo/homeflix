@@ -1,5 +1,3 @@
-version: '3'
-
 services:
   nginx:
     image: nginx:1.15-alpine
@@ -32,8 +30,10 @@ services:
     environment:
       - USERNAME=your_noip_username
       - PASSWORD=your_noip_password
-      - DOMAIN=your_hostname.ddns.net
+      - DOMAIN=your-domain.example.com
       - INTERVAL=5m
+    volumes:
+      - noip-config:/config
     networks:
       - app-network
 
@@ -43,8 +43,24 @@ services:
     restart: unless-stopped
     env_file:
       - ./server/.env
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+      - REDIS_HOST=redis
     volumes:
       - ./media:/app/media
+      - /media/psych/flix:/media/psych/flix
+      - ./data/server/database.sqlite:/app/database.sqlite
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+        limits:
+          cpus: '25.0'
+          memory: 24G
     networks:
       - app-network
 
@@ -56,6 +72,20 @@ services:
       - server
     networks:
       - app-network
+
+  redis:
+    image: redis:alpine
+    container_name: homeflix-redis-prod
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    networks:
+      - app-network
+
+volumes:
+  redis-data:
+  noip-config:
+
 
 networks:
   app-network:

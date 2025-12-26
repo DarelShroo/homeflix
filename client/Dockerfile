@@ -14,7 +14,7 @@ RUN npm run build
 # Production Stage
 FROM nginx:alpine as production-stage
 
-COPY --from=build-stage /app/dist /usr/share/nginx/html
+COPY --from=build-stage /app/dist /usr/share/nginx/html/homeflix
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80

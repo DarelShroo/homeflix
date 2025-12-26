@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { CONFIG } from '../constants';
 
 export default function Register({ setView }) {
     const [username, setUsername] = useState('');
@@ -12,14 +14,14 @@ export default function Register({ setView }) {
         setLoading(true);
 
         try {
-            const res = await fetch('/api/auth/register', {
+            const res = await fetch(`${CONFIG.API_BASE}/auth/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password }),
             });
 
             if (res.ok) {
-                alert('Registration successful! Please login.');
+                toast.success('Registration successful! Please login.');
                 setView('login');
             } else {
                 const data = await res.json();
@@ -33,52 +35,54 @@ export default function Register({ setView }) {
     };
 
     return (
-        <div style={{
-            height: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)'
-        }}>
-            <form onSubmit={handleSubmit} className="glass-panel" style={{ padding: '3rem', width: '100%', maxWidth: '400px' }}>
-                <h2 className="text-gradient" style={{ textAlign: 'center', marginBottom: '2rem' }}>Register</h2>
+        <div className="h-screen flex items-center justify-center bg-gradient-to-br from-[#0f0c29] via-[#302b63] to-[#24243e]">
+            <form
+                onSubmit={handleSubmit}
+                className="glass-panel p-12 w-full max-w-md mx-4 sm:mx-0"
+            >
+                <h2 className="text-gradient text-center mb-8 text-3xl font-bold">
+                    Register
+                </h2>
 
-                {error && <div style={{ color: '#ff4d4d', marginBottom: '1rem', textAlign: 'center' }}>{error}</div>}
+                {error && (
+                    <div className="text-red-500 mb-4 text-center text-sm">
+                        {error}
+                    </div>
+                )}
 
-                <div style={{ marginBottom: '1.5rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: '#ccc' }}>Username</label>
+                <div className="mb-6">
+                    <label className="block mb-2 text-gray-400 text-sm">Username</label>
                     <input
                         type="text"
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
-                        style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white' }}
+                        className="input-field"
                         required
                     />
                 </div>
 
-                <div style={{ marginBottom: '2rem' }}>
-                    <label style={{ display: 'block', marginBottom: '0.5rem', color: '#ccc' }}>Password</label>
+                <div className="mb-8">
+                    <label className="block mb-2 text-gray-400 text-sm">Password</label>
                     <input
                         type="password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        style={{ width: '100%', padding: '0.8rem', borderRadius: '8px', border: 'none', background: 'rgba(255,255,255,0.1)', color: 'white' }}
+                        className="input-field"
                         required
                     />
                 </div>
 
                 <button
                     type="submit"
-                    className="btn btn-primary"
-                    style={{ width: '100%', padding: '1rem' }}
+                    className="btn btn-primary w-full py-4 text-lg font-semibold"
                     disabled={loading}
                 >
                     {loading ? 'Creating Account...' : 'Sign Up'}
                 </button>
 
-                <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+                <div className="mt-4 text-center">
                     <span
-                        style={{ color: '#00d4ff', cursor: 'pointer', textDecoration: 'underline' }}
+                        className="text-accent cursor-pointer underline hover:text-accent-dark transition-colors"
                         onClick={() => setView('login')}
                     >
                         Back to Login

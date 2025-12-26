@@ -8,22 +8,44 @@ services:
       - "3001:3001"
     env_file:
       - ./server/.env
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,video,utility
+      - REDIS_HOST=redis
     volumes:
       - ./server:/app
       - /app/node_modules
       - ./media:/app/media
+      - /media/psych/flix:/media/psych/flix
     networks:
       - app-network
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+        limits:
+          cpus: '25.0'
+          memory: 24G
 
   client:
     build: ./client
     container_name: homeflix-client
     ports:
-      - "80:80"
+      - "8080:80"
     volumes:
       - ./client/src:/app/src
     depends_on:
       - server
+    networks:
+      - app-network
+
+  redis:
+    image: redis:alpine
+    container_name: homeflix-redis
+    restart: unless-stopped
     networks:
       - app-network
 
