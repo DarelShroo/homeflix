@@ -100,3 +100,5 @@ homeflixtv/Debug/
 homeflixtv/.buildResult/
 .tproject
 .project
+# Secrets / local data (never commit)
+server/users.json
